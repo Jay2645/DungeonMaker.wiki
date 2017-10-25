@@ -1,0 +1,7 @@
+This Dungeon Generator is mainly inspired by the article "[Adventures in Level Design: Generating Missions and Spaces for Action Adventure Games](https://pdfs.semanticscholar.org/5716/8efaa56e7ee7742444a56c683e77738146cb.pdf)" (PDF), which details the high-level overview of how the [[Mission]] vs the [[Space]] works.
+
+Essentially, it boils down to splitting dungeon generation into 2 parts:
+
+* The [[Mission]] generates a singly-linked list of nodes. Each one of these nodes will get linked to a [[Room]] in the dungeon [[Space]], with rooms earlier in the linked list guaranteed to be accessible somewhere before rooms later in the list. This does not mean that things are linear, however: later rooms can be positioned next to *any* already-generated room, so the children of a node will not necessarily be positioned next to the room representations of those nodes. If this behavior is needed (for example, when placing a chest directly behind a boss), we have "tightly-coupled" links. These nodes will always be placed next to their parents when it is time to generate the dungeon space.
+
+* The [[Space]] is the actual physical representation of the Mission. It uses a Binary Space Partition (BSP) to divide up the map into small "leaves," then uses the Mission nodes to figure out which [[Room]] gets generated in which leaf. Hallways are then generated, connecting rooms together. Each room then runs its own logic to determine its maximum and minimum sizes, as well as any kind of prop placement or special behavior.
